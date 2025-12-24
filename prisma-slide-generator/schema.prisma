@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma-slide-generator"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SLIDE_GENERATOR_DATABASE_URL")
+}
+
+model Presentation {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String?  @db.Text
+  designGuide String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+  userId      String?
+  clientId    String?
+  status      String   @default("active")
+  metadata    Json     @default("{}")
+  
+  slides      Slide[]
+  designGuides DesignGuide[]
+  
+  @@index([userId])
+  @@index([clientId])
+  @@index([status])
+}
+
+model Slide {
+  id             String   @id @default(uuid()) @db.Uuid
+  presentationId String   @db.Uuid
+  slideOrder     Int
+  htmlContent    String   @db.Text
+  markdownSource String?  @db.Text
+  metadata       Json     @default("{}")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @db.Timestamp(6)
+  
+  presentation   Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  history        SlideHistory[]
+  
+  @@unique([presentationId, slideOrder])
+  @@index([presentationId])
+}
+
+model SlideHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  slideId       String   @db.Uuid
+  htmlContent   String   @db.Text
+  markdownSource String? @db.Text
+  metadata      Json     @default("{}")
+  version       Int
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+  createdBy     String?
+  changeSummary String?  @db.Text
+  
+  slide         Slide    @relation(fields: [slideId], references: [id], onDelete: Cascade)
+  
+  @@index([slideId])
+}
+
+model DesignGuide {
+  id             String   @id @default(uuid()) @db.Uuid
+  presentationId String   @db.Uuid
+  guideContent   Json
+  mcpSessionId   String?
+  createdAt      DateTime @default(now()) @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @db.Timestamp(6)
+  
+  presentation   Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  
+  @@index([presentationId])
+}

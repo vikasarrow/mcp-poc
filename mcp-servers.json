@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "sequential-thinking": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ]
+    },
+    "slide-generator": {
+      "command": "pnpm",
+      "args": ["--dir", "../mcp-slide-generator", "dev"],
+      "env": {
+        "DATABASE_URL": "postgresql://inso@localhost:5432/mcp_slide_generator"
+      }
+    }
+  }
+}

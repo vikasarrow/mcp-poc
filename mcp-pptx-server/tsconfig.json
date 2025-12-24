@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2016", // Or a later version like ES2020 if preferred
+    "module": "CommonJS", // Standard for Node.js
+    "outDir": "./dist", // Output directory for compiled JS
+    "rootDir": "./src", // Source directory for TS files
+    "strict": true, // Enable all strict type-checking options
+    "esModuleInterop": true, // Enables compatibility with CommonJS modules
+    "skipLibCheck": true, // Skip type checking of declaration files
+    "forceConsistentCasingInFileNames": true, // Ensure consistent file casing
+    "resolveJsonModule": true // Allow importing JSON files
+  },
+  "include": ["src/**/*"], // Which files to include in compilation
+  "exclude": ["node_modules", "**/*.spec.ts"] // Which files to exclude
+}

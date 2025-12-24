@@ -1,0 +1,30 @@
+{
+  "elasticsearch": {
+    "command": "./mcp-elasticsearch-server/.venv/bin/python",
+    "args": ["./mcp-elasticsearch-server/src/server.py", "opensearch"],
+    "env": {
+      "OPENSEARCH_HOSTS": "http://stage.tower360.co:9200/",
+      "OPENSEARCH_USE_SSL": "false"
+    }
+  },
+  "sequentialthinking": {
+    "name": "sequentialThinking",
+    "description": "Server for structured step-by-step thinking.",
+    "command": "./mcp-sequential-thinking/.venv/bin/python",
+    "args": ["./mcp-sequential-thinking/run_server.py"],
+    "docsUrl": "https://github.com/arben-adm/mcp-sequential-thinking"
+  },
+  "data-exploration": {
+    "name": "Data Exploration",
+    "description": "Local Python MCP server for CSV/Excel data analysis with pandas, numpy, scipy, and scikit-learn",
+    "command": "./mcp-server-data-exploration/.venv/bin/mcp-server-ds",
+    "args": []
+  },
+
+  "slide-generator": {
+    "name": "Slide Generator",
+    "description": "Advanced HTML to PowerPoint slide generator with smart layout detection and professional templates",
+    "command": "node",
+    "args": ["../mcp-slide-generator/dist/server.js"]
+  }
+}

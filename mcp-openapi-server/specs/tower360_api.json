@@ -1,0 +1,379 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Tower360 API",
+    "version": "1.0.0",
+    "description": "OpenAPI specification for Tower360 APIs including Asset Search and Connect endpoints."
+  },
+  "servers": [
+    {
+      "url": "https://apigateway.tower360.co",
+      "description": "Tower360 API Gateway"
+    },
+    {
+      "url": "https://connectprede.tower360.co:8000",
+      "description": "Tower360 Connect API"
+    }
+  ],
+  "paths": {
+    "/tower/v1/asset/es/search": {
+      "post": {
+        "summary": "Search for Assets",
+        "description": "Performs a search for assets based on extensive filter criteria.",
+        "operationId": "searchAssetsDetailed",
+        "tags": ["Asset"],
+        "servers": [
+          {
+            "url": "https://apigateway.tower360.co",
+            "description": "Tower360 API Gateway"
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "paginationRequest": {
+                    "$ref": "#/components/schemas/PaginationRequest"
+                  },
+                  "searchFilter": {
+                    "$ref": "#/components/schemas/AssetSearchFilter"
+                  },
+                  "textSearch": {
+                    "$ref": "#/components/schemas/TextSearch"
+                  }
+                },
+                "required": ["paginationRequest", "searchFilter"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful asset search response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Actual response structure depends on the API; this is a placeholder.",
+                  "example": { "message": "Search successful", "data": [] }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (e.g., invalid filter criteria)"
+          },
+          "401": {
+            "description": "Unauthorized (e.g., invalid Authorization token)"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/connect/v1/nodeOutput": {
+      "post": {
+        "summary": "Get Node Output",
+        "description": "Retrieves output from a specific node configuration in the Connect system.",
+        "operationId": "getNodeOutput",
+        "tags": ["Connect"],
+        "servers": [
+          {
+            "url": "https://connectprede.tower360.co:8000",
+            "description": "Tower360 Connect API"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Landlord-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Landlord identifier",
+            "example": "673ed07bd19068ceb7355f4e"
+          },
+          {
+            "name": "Property-Manager-ID",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Property Manager identifier",
+            "example": "67432f5cd19068ceb7355f6d"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileId": {
+                    "type": "string",
+                    "description": "Profile identifier for the node configuration",
+                    "example": "680e4a1325abb470fc315867"
+                  },
+                  "parentProcessId": {
+                    "type": "string",
+                    "description": "Parent process identifier",
+                    "example": "682f51ab5329e101e42d9231"
+                  },
+                  "configName": {
+                    "type": "string",
+                    "description": "Configuration name for the node",
+                    "example": "mapper_transform"
+                  }
+                },
+                "required": ["profileId", "parentProcessId", "configName"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful node output response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Node output response structure",
+                  "example": { "status": "success", "output": {} }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (e.g., invalid request parameters)"
+          },
+          "401": {
+            "description": "Unauthorized (e.g., invalid Authorization token)"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PaginationRequest": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Starting offset for pagination.",
+            "example": 0
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of results per page.",
+            "example": 100
+          }
+        },
+        "required": ["offset", "limit"]
+      },
+      "SortField": {
+        "type": "object",
+        "properties": {
+          "fieldName": {
+            "type": "string",
+            "description": "The field name to sort by.",
+            "example": "assetName"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["ASC", "DESC"],
+            "description": "Sort direction.",
+            "example": "ASC"
+          }
+        },
+        "required": ["fieldName", "sort"]
+      },
+      "AssetSearchFilter": {
+        "type": "object",
+        "properties": {
+          "assetIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "example": [101, 102]
+          },
+          "cityIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int32" },
+            "example": [1, 2]
+          },
+          "clientId": { "type": "string", "example": "client-123" },
+          "clientIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["client-123", "client-456"]
+          },
+          "isAvailable": { "type": "boolean", "example": true },
+          "vacancy": { "type": "boolean", "example": false },
+          "status": { "type": "string", "example": "ACTIVE" },
+          "esgStates": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["IN_REVIEW", "COMPLIANT"]
+          },
+          "name": { "type": "string", "example": "Asset A" },
+          "assetManager": { "type": "string", "example": "John Doe" },
+          "fundId": { "type": "string", "example": "fund-001" },
+          "fundIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["fund-001", "fund-002"]
+          },
+          "propertyManager": { "type": "string", "example": "Jane Smith" },
+          "notes": { "type": "string", "example": "Some internal notes" },
+          "keywords": { "type": "string", "example": "office, central" },
+          "marketIds": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int32" },
+            "example": [10, 11]
+          },
+          "cityNames": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["Zurich", "Geneva"]
+          },
+          "cantonNames": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["ZH", "GE"]
+          },
+          "assetManagerNames": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["John Doe", "Alice Manager"]
+          },
+          "assetContactIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["ac-101", "ac-102"]
+          },
+          "propertyManagerNames": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["Jane Smith", "Bob Manager"]
+          },
+          "assetManagerId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 5001
+          },
+          "assetType": { "type": "string", "example": "OFFICE" },
+          "assetTypes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["OFFICE", "RETAIL"]
+          },
+          "typeOfUses": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["Commercial", "Mixed"]
+          },
+          "classificationTypes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["A", "B"]
+          },
+          "constructionYear": { "type": "string", "example": "1999" },
+          "sortField": { "$ref": "#/components/schemas/SortField" },
+          "isStatsRequired": { "type": "boolean", "example": true },
+          "isDynamicFilterRequired": { "type": "boolean", "example": false },
+          "occupiedAreaMin": {
+            "type": "number",
+            "format": "float",
+            "example": 100.0
+          },
+          "occupiedAreaMax": {
+            "type": "number",
+            "format": "float",
+            "example": 1000.0
+          },
+          "vacantAreaMin": {
+            "type": "number",
+            "format": "float",
+            "example": 50.0
+          },
+          "vacantAreaMax": {
+            "type": "number",
+            "format": "float",
+            "example": 500.0
+          },
+          "totalLettableAreaMin": {
+            "type": "number",
+            "format": "float",
+            "example": 200.0
+          },
+          "totalLettableAreaMax": {
+            "type": "number",
+            "format": "float",
+            "example": 2000.0
+          },
+          "availableAreaMin": {
+            "type": "number",
+            "format": "float",
+            "example": 80.0
+          },
+          "availableAreaMax": {
+            "type": "number",
+            "format": "float",
+            "example": 800.0
+          },
+          "createdAtMin": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1700000000000
+          },
+          "createdAtMax": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1710000000000
+          }
+        },
+        "required": ["sortField"],
+        "description": "Detailed filter criteria for asset search."
+      },
+      "TextSearch": {
+        "type": "object",
+        "properties": {},
+        "description": "Parameters for free-text search across asset fields."
+      },
+      "NodeOutputRequest": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "description": "Profile identifier for the node configuration",
+            "example": "680e4a1325abb470fc315867"
+          },
+          "parentProcessId": {
+            "type": "string",
+            "description": "Parent process identifier",
+            "example": "682f51ab5329e101e42d9231"
+          },
+          "configName": {
+            "type": "string",
+            "description": "Configuration name for the node",
+            "example": "mapper_transform"
+          }
+        },
+        "required": ["profileId", "parentProcessId", "configName"]
+      }
+    }
+  }
+}
